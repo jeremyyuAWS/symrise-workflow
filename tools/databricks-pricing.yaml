@@ -1,0 +1,85 @@
+name: databricks-pricing
+description: >
+  Retrieves pricing features from the Databricks feature store and
+  invokes the pricing model endpoint to generate a recommended price
+  with confidence score. Supports regional pricing logic and
+  customer segment adjustments.
+input_schema:
+  type: object
+  properties:
+    formula_id:
+      type: string
+      description: Formula identifier for feature lookup
+    customer_segment:
+      type: string
+      description: Customer tier/segment classification
+    region:
+      type: string
+      description: ISO 3166-1 alpha-2 target market region
+    category:
+      type: string
+      enum:
+        - fine_fragrance
+        - personal_care
+        - home_care
+        - industrial
+        - other
+    pricing_features:
+      type: object
+      properties:
+        raw_material_cost_cents:
+          type: integer
+          description: Raw material cost in EUR cents
+        volume_estimate_kg:
+          type: integer
+          description: Estimated order volume in kilograms
+        customer_tier:
+          type: string
+          enum: [strategic, key, standard, new]
+        competitive_index:
+          type: number
+          description: Competitive pricing index (0.0 - 2.0)
+          minimum: 0.0
+          maximum: 2.0
+      required:
+        - raw_material_cost_cents
+        - volume_estimate_kg
+        - customer_tier
+    model_version:
+      type: string
+      description: Specific model version to use (optional — defaults to latest registered)
+  required:
+    - formula_id
+    - customer_segment
+    - region
+    - category
+    - pricing_features
+output_schema:
+  type: object
+  properties:
+    recommended_price_cents:
+      type: integer
+      description: Recommended price per kilogram in EUR cents
+    confidence_score:
+      type: number
+      minimum: 0.0
+      maximum: 1.0
+    pricing_rationale:
+      type: string
+      description: Explanation of pricing factors and adjustments
+    model_version:
+      type: string
+      description: Exact model version used for this prediction
+    feature_snapshot:
+      type: object
+      description: Features used for this prediction (for audit)
+    regional_adjustment_applied:
+      type: boolean
+    customer_tier_adjustment_applied:
+      type: boolean
+endpoint:
+  type: rest
+  method: POST
+  base_url: "${DATABRICKS_WORKSPACE_URL}/serving-endpoints/${PRICING_MODEL_ENDPOINT}/invocations"
+  auth: service_principal
+  timeout_seconds: 30

@@ -1,0 +1,20 @@
+documents:
+  - path: regulatory-frameworks.md
+    always_load: true
+    description: Overview of IFRA, EU Cosmetics, and REACH regulatory frameworks
+
+  - path: workflow-schemas.md
+    always_load: true
+    description: Canonical JSON schemas for all inter-agent communication
+
+  - path: pricing-model-reference.md
+    always_load: false
+    description: Pricing model features, inputs, outputs, and confidence calibration
+
+  - path: proposal-template-guide.md
+    always_load: false
+    description: Proposal template structure, required sections, and formatting rules
+
+  - path: sap-cx-integration.md
+    always_load: false
+    description: SAP CX brief format, field mappings, and API integration details

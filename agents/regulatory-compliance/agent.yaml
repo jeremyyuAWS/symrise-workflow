@@ -1,0 +1,39 @@
+spec_version: "0.1.0"
+name: regulatory-compliance
+version: 1.0.0
+description: >
+  Validates selected formulas against regional regulatory requirements
+  including IFRA standards, EU Cosmetics Regulation, and REACH.
+  Performs ingredient validation, prohibited substance detection,
+  concentration checks, and labeling validation. Highest governance risk agent.
+author: symrise
+license: UNLICENSED
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  constraints:
+    temperature: 0.0
+    max_tokens: 8192
+
+tools:
+  - regulatory-kb-lookup
+  - audit-logger
+
+runtime:
+  max_turns: 10
+  timeout: 120
+
+compliance:
+  frameworks:
+    - IFRA
+    - EU_COSMETICS
+    - REACH
+  audit_required: true
+
+tags:
+  - regulatory
+  - compliance
+  - ifra
+  - eu-cosmetics
+  - reach
+  - governance

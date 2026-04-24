@@ -1,0 +1,54 @@
+name: mlflow-model-registry
+description: >
+  Queries the MLflow Model Registry to retrieve model version metadata,
+  verify model registration status, and fetch the currently deployed
+  model version for the pricing endpoint. Used for audit trail and
+  version pinning.
+input_schema:
+  type: object
+  properties:
+    model_name:
+      type: string
+      description: Registered model name in MLflow
+      default: "symrise-pricing-model"
+    version:
+      type: string
+      description: Specific version to query (omit for latest production version)
+    stage:
+      type: string
+      enum: [Production, Staging, Archived, None]
+      default: Production
+  required:
+    - model_name
+output_schema:
+  type: object
+  properties:
+    model_name:
+      type: string
+    version:
+      type: string
+    stage:
+      type: string
+    status:
+      type: string
+      enum: [READY, PENDING_REGISTRATION, FAILED_REGISTRATION]
+    creation_timestamp:
+      type: string
+      format: date-time
+    last_updated_timestamp:
+      type: string
+      format: date-time
+    run_id:
+      type: string
+      description: MLflow run ID that produced this model version
+    description:
+      type: string
+    tags:
+      type: object
+      description: Key-value tags on the model version
+endpoint:
+  type: rest
+  method: GET
+  base_url: "${MLFLOW_TRACKING_URI}/api/2.0/mlflow/model-versions/get"
+  auth: service_principal
+  timeout_seconds: 10

@@ -1,0 +1,105 @@
+spec_version: "0.1.0"
+name: symrise-workflow
+version: 1.0.0
+description: >
+  Symrise Agentic Workflow System — Brief-to-Submission.
+  Automates the end-to-end sub-€50K fragrance opportunity workflow from
+  customer brief intake through formula matching, regulatory validation,
+  pricing recommendation, proposal generation, and final submission.
+author: symrise
+license: UNLICENSED
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  fallback:
+    - claude-haiku-4-5-20251001
+  constraints:
+    temperature: 0.1
+    max_tokens: 8192
+
+skills:
+  - brief-intake
+  - formula-matching
+  - compliance-check
+  - pricing-recommendation
+  - proposal-assembly
+  - workflow-orchestration
+  - hitl-gate-management
+  - error-recovery
+  - audit-logging
+  - schema-validation
+
+tools:
+  - sap-cx-brief-fetch
+  - azure-ai-search
+  - databricks-pricing
+  - regulatory-kb-lookup
+  - mlflow-model-registry
+  - proposal-template-render
+  - audit-logger
+
+runtime:
+  max_turns: 50
+  timeout: 600
+
+agents:
+  brief-ingestion:
+    description: Parses and validates raw SAP CX briefs into structured JSON
+    delegation:
+      mode: orchestrated
+      triggers:
+        - "ingest brief"
+        - "parse brief"
+        - "validate brief"
+
+  formula-search:
+    description: Retrieves and ranks best candidate formulas from portfolio
+    delegation:
+      mode: orchestrated
+      triggers:
+        - "search formulas"
+        - "find formula"
+        - "match formula"
+
+  regulatory-compliance:
+    description: Validates formula against regional regulatory requirements
+    delegation:
+      mode: orchestrated
+      triggers:
+        - "check compliance"
+        - "validate regulations"
+        - "regulatory review"
+
+  pricing:
+    description: Generates recommended commercial pricing with confidence scoring
+    delegation:
+      mode: orchestrated
+      triggers:
+        - "calculate pricing"
+        - "price recommendation"
+        - "generate price"
+
+  proposal-generation:
+    description: Assembles all validated outputs into a submission-ready proposal
+    delegation:
+      mode: orchestrated
+      triggers:
+        - "generate proposal"
+        - "create proposal"
+        - "finalize submission"
+
+compliance:
+  frameworks:
+    - IFRA
+    - EU_COSMETICS
+    - REACH
+  audit_required: true
+  data_classification: confidential
+
+tags:
+  - symrise
+  - fragrance
+  - enterprise-workflow
+  - brief-to-submission
+  - regulated-industry
+  - hitl

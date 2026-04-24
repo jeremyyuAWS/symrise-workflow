@@ -1,0 +1,30 @@
+spec_version: "0.1.0"
+name: proposal-generation
+version: 1.0.0
+description: >
+  Assembles all validated workflow outputs into a final submission-ready
+  proposal document. Populates templates, generates narrative sections,
+  validates completeness, and produces the output artifact. No proposal
+  is dispatched without mandatory final human approval.
+author: symrise
+license: UNLICENSED
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  constraints:
+    temperature: 0.2
+    max_tokens: 8192
+
+tools:
+  - proposal-template-render
+  - audit-logger
+
+runtime:
+  max_turns: 10
+  timeout: 120
+
+tags:
+  - proposal
+  - document-generation
+  - submission
+  - final-output

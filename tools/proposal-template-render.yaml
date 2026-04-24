@@ -1,0 +1,138 @@
+name: proposal-template-render
+description: >
+  Renders a submission-ready proposal document from structured inputs
+  using predefined templates. Populates all sections (executive summary,
+  brief, formula, compliance, pricing, terms), generates PDF/Word output,
+  and returns the document URL. Supports watermarking for draft status.
+input_schema:
+  type: object
+  properties:
+    template_reference:
+      type: string
+      description: Template identifier (e.g., "sub_50k_standard_v2")
+    output_format:
+      type: string
+      enum: [pdf, docx]
+      default: pdf
+    watermark:
+      type: string
+      enum: [DRAFT, CONFIDENTIAL, none]
+      default: DRAFT
+    sections:
+      type: object
+      properties:
+        executive_summary:
+          type: object
+          properties:
+            customer_name:
+              type: string
+            opportunity_overview:
+              type: string
+            recommendation_summary:
+              type: string
+        customer_brief:
+          type: object
+          description: Validated brief JSON from Brief Ingestion Agent
+        formula_recommendation:
+          type: object
+          properties:
+            formula_id:
+              type: string
+            formula_name:
+              type: string
+            match_score:
+              type: number
+            estimated_cost_cents:
+              type: integer
+            selection_reason:
+              type: string
+            alternative_candidates:
+              type: array
+              items:
+                type: object
+        compliance_summary:
+          type: object
+          properties:
+            compliance_status:
+              type: string
+            findings_count:
+              type: integer
+            critical_findings:
+              type: array
+              items:
+                type: object
+            reviewer_id:
+              type: string
+            review_date:
+              type: string
+        pricing:
+          type: object
+          properties:
+            recommended_price_cents:
+              type: integer
+            confidence_score:
+              type: number
+            pricing_rationale:
+              type: string
+            model_version:
+              type: string
+        terms_and_conditions:
+          type: object
+          properties:
+            payment_terms:
+              type: string
+            delivery_timeline:
+              type: string
+            validity_period_days:
+              type: integer
+              default: 30
+      required:
+        - executive_summary
+        - customer_brief
+        - formula_recommendation
+        - compliance_summary
+        - pricing
+    audit_metadata:
+      type: object
+      properties:
+        workflow_id:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        agent_versions:
+          type: object
+  required:
+    - template_reference
+    - sections
+output_schema:
+  type: object
+  properties:
+    document_url:
+      type: string
+      description: URL to the generated proposal document
+    document_id:
+      type: string
+    format:
+      type: string
+    page_count:
+      type: integer
+    sections_populated:
+      type: array
+      items:
+        type: string
+    sections_missing:
+      type: array
+      items:
+        type: string
+    watermark_applied:
+      type: string
+    generated_at:
+      type: string
+      format: date-time
+endpoint:
+  type: rest
+  method: POST
+  base_url: "${PROPOSAL_RENDER_ENDPOINT}/api/v1/render"
+  auth: azure_managed_identity
+  timeout_seconds: 60

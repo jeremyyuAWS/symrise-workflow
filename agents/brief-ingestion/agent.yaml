@@ -1,0 +1,29 @@
+spec_version: "0.1.0"
+name: brief-ingestion
+version: 1.0.0
+description: >
+  Transforms raw SAP CX customer briefs into structured, validated JSON.
+  Parses brief text, extracts required fields, validates completeness,
+  normalizes terminology, classifies brief type, and enforces the €50K threshold gate.
+author: symrise
+license: UNLICENSED
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  constraints:
+    temperature: 0.0
+    max_tokens: 4096
+
+tools:
+  - sap-cx-brief-fetch
+  - audit-logger
+
+runtime:
+  max_turns: 5
+  timeout: 60
+
+tags:
+  - brief-intake
+  - sap-cx
+  - validation
+  - data-extraction

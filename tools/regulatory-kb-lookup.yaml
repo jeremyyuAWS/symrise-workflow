@@ -1,0 +1,120 @@
+name: regulatory-kb-lookup
+description: >
+  Retrieves regulatory information from the compliance knowledge base
+  using RAG. Queries IFRA standards, EU Cosmetics Regulation, and REACH
+  for ingredient restrictions, concentration limits, prohibited substances,
+  and labeling requirements. Returns source citations for every finding.
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: Regulatory query (ingredient name, CAS number, or regulation reference)
+    ingredients:
+      type: array
+      items:
+        type: object
+        properties:
+          ingredient_name:
+            type: string
+          inci_name:
+            type: string
+          cas_number:
+            type: string
+          concentration_pct:
+            type: number
+            minimum: 0.0
+            maximum: 100.0
+        required:
+          - ingredient_name
+    target_region:
+      type: string
+      description: ISO 3166-1 alpha-2 region code for market-specific rules
+    frameworks:
+      type: array
+      items:
+        type: string
+        enum: [IFRA, EU_COSMETICS, REACH]
+      description: Regulatory frameworks to check against
+      default: [IFRA, EU_COSMETICS, REACH]
+    check_types:
+      type: array
+      items:
+        type: string
+        enum:
+          - prohibited_substance
+          - concentration_limit
+          - restricted_substance
+          - labeling_requirement
+          - allergen_declaration
+      default:
+        - prohibited_substance
+        - concentration_limit
+        - restricted_substance
+        - labeling_requirement
+        - allergen_declaration
+  required:
+    - ingredients
+    - target_region
+output_schema:
+  type: object
+  properties:
+    findings:
+      type: array
+      items:
+        type: object
+        properties:
+          ingredient_name:
+            type: string
+          inci_name:
+            type: string
+          cas_number:
+            type: string
+          rule_type:
+            type: string
+            enum:
+              - prohibited_substance
+              - concentration_limit
+              - restricted_substance
+              - labeling_requirement
+              - allergen_declaration
+          framework:
+            type: string
+            enum: [IFRA, EU_COSMETICS, REACH]
+          rule_reference:
+            type: string
+            description: "e.g., EU Annex II Entry 1328, IFRA 49th Amendment Category 4"
+          severity:
+            type: string
+            enum: [INFO, WARNING, CRITICAL]
+          detail:
+            type: string
+          citation:
+            type: string
+            description: Full regulatory citation with article/annex/version
+          concentration_limit_pct:
+            type: number
+            description: Maximum allowed concentration (if applicable)
+          actual_concentration_pct:
+            type: number
+            description: Concentration in the submitted formula
+    kb_metadata:
+      type: object
+      properties:
+        kb_version:
+          type: string
+        last_updated:
+          type: string
+          format: date-time
+        frameworks_checked:
+          type: array
+          items:
+            type: string
+        query_latency_ms:
+          type: integer
+endpoint:
+  type: rest
+  method: POST
+  base_url: "${REGULATORY_KB_ENDPOINT}/api/v1/check"
+  auth: azure_managed_identity
+  timeout_seconds: 30

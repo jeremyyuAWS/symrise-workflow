@@ -1,0 +1,94 @@
+name: audit-logger
+description: >
+  Writes immutable audit log entries to Azure Monitor and cold storage.
+  Every workflow event — state transitions, agent invocations, agent
+  responses, HITL requests, HITL decisions, errors, retries, and
+  escalations — must be logged through this tool. Append-only.
+  No updates. No deletes.
+input_schema:
+  type: object
+  properties:
+    workflow_id:
+      type: string
+    audit_entry:
+      type: object
+      properties:
+        event_type:
+          type: string
+          enum:
+            - STATE_TRANSITION
+            - AGENT_INVOCATION
+            - AGENT_RESPONSE
+            - HITL_REQUEST
+            - HITL_DECISION
+            - ERROR
+            - RETRY
+            - ESCALATION
+            - WORKFLOW_INITIATED
+            - WORKFLOW_COMPLETED
+            - WORKFLOW_FAILED
+            - SCHEMA_VALIDATION
+        actor:
+          type: object
+          properties:
+            type:
+              type: string
+              enum: [AGENT, HUMAN, SYSTEM]
+            id:
+              type: string
+            role:
+              type: string
+          required:
+            - type
+            - id
+        details:
+          type: object
+          description: Event-specific payload
+        previous_state:
+          type: string
+          description: Workflow state before this event (for STATE_TRANSITION)
+        new_state:
+          type: string
+          description: Workflow state after this event (for STATE_TRANSITION)
+        data_hash:
+          type: string
+          description: SHA-256 hash of the payload for tamper detection
+      required:
+        - event_type
+        - actor
+        - details
+    timestamp:
+      type: string
+      format: date-time
+      description: ISO 8601 timestamp (auto-generated if omitted)
+  required:
+    - workflow_id
+    - audit_entry
+output_schema:
+  type: object
+  properties:
+    audit_id:
+      type: string
+      description: Unique ID for this audit entry (UUID v4)
+    workflow_id:
+      type: string
+    status:
+      type: string
+      enum: [WRITTEN, FAILED]
+    storage_destinations:
+      type: array
+      items:
+        type: string
+        enum: [azure_monitor, cold_storage]
+    written_at:
+      type: string
+      format: date-time
+endpoint:
+  type: rest
+  method: POST
+  base_url: "${AUDIT_LOG_ENDPOINT}/api/v1/audit"
+  auth: azure_managed_identity
+  timeout_seconds: 5
+  retry:
+    max_attempts: 5
+    backoff: exponential

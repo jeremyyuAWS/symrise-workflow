@@ -1,0 +1,30 @@
+spec_version: "0.1.0"
+name: formula-search
+version: 1.0.0
+description: >
+  Retrieves and ranks the best candidate formulas from the Symrise portfolio
+  using hybrid vector similarity and keyword search. Applies hard filtering
+  for region, budget, and category constraints. The highest-value AI agent
+  in the workflow.
+author: symrise
+license: UNLICENSED
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  constraints:
+    temperature: 0.1
+    max_tokens: 4096
+
+tools:
+  - azure-ai-search
+  - audit-logger
+
+runtime:
+  max_turns: 10
+  timeout: 120
+
+tags:
+  - formula-search
+  - vector-retrieval
+  - ranking
+  - portfolio-matching

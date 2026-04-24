@@ -1,0 +1,100 @@
+name: azure-ai-search
+description: >
+  Performs hybrid (dense vector + sparse keyword) search against the
+  Symrise formula portfolio index. Supports hard filtering by region,
+  budget, and product category. Returns ranked formula candidates
+  with match scores and retrieval metadata.
+input_schema:
+  type: object
+  properties:
+    query_text:
+      type: string
+      description: Natural language search query derived from brief requirements
+    query_vector:
+      type: array
+      items:
+        type: number
+      description: Embedding vector for dense retrieval
+    top_n:
+      type: integer
+      description: Number of candidates to return
+      default: 5
+      minimum: 1
+      maximum: 20
+    filters:
+      type: object
+      properties:
+        regions:
+          type: array
+          items:
+            type: string
+          description: ISO 3166-1 alpha-2 region codes
+        budget_max_cents:
+          type: integer
+          description: Maximum formula cost in EUR cents
+        product_category:
+          type: string
+          enum:
+            - fine_fragrance
+            - personal_care
+            - home_care
+            - industrial
+            - other
+        application_format:
+          type: string
+          description: Target application format filter
+    search_mode:
+      type: string
+      enum: [hybrid, vector_only, keyword_only]
+      default: hybrid
+  required:
+    - query_text
+    - top_n
+output_schema:
+  type: object
+  properties:
+    results:
+      type: array
+      items:
+        type: object
+        properties:
+          formula_id:
+            type: string
+          formula_name:
+            type: string
+          match_score:
+            type: number
+            minimum: 0.0
+            maximum: 1.0
+          estimated_cost_cents:
+            type: integer
+          region_fit:
+            type: string
+          ingredient_count:
+            type: integer
+          product_category:
+            type: string
+          application_format:
+            type: string
+    retrieval_metadata:
+      type: object
+      properties:
+        query_used:
+          type: string
+        index_used:
+          type: string
+        search_mode:
+          type: string
+        latency_ms:
+          type: integer
+        total_matches:
+          type: integer
+        fallback_triggered:
+          type: boolean
+endpoint:
+  type: rest
+  method: POST
+  base_url: "${AZURE_AI_SEARCH_ENDPOINT}/indexes/${FORMULA_INDEX}/docs/search"
+  auth: azure_managed_identity
+  api_version: "2024-07-01"
+  timeout_seconds: 15

@@ -1,0 +1,31 @@
+spec_version: "0.1.0"
+name: pricing
+version: 1.0.0
+description: >
+  Generates recommended commercial pricing for selected formulas.
+  Retrieves pricing features from the feature store, calls the pricing
+  model endpoint, applies regional pricing logic, and evaluates confidence.
+  Mandatory HITL gate for low-confidence predictions.
+author: symrise
+license: UNLICENSED
+
+model:
+  preferred: claude-sonnet-4-5-20250929
+  constraints:
+    temperature: 0.0
+    max_tokens: 4096
+
+tools:
+  - databricks-pricing
+  - mlflow-model-registry
+  - audit-logger
+
+runtime:
+  max_turns: 5
+  timeout: 90
+
+tags:
+  - pricing
+  - commercial
+  - ml-model
+  - confidence-scoring
