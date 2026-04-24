@@ -5,7 +5,7 @@ Automates the end-to-end sub-€50K fragrance opportunity workflow from customer
 ## Run
 
 ```bash
-npx @open-gitagent/gitagent run -r https://github.com/<username>/symrise-workflow
+npx @open-gitagent/gitagent run -r https://github.com/jeremyyuAWS/symrise-workflow
 ```
 
 ## What It Can Do
